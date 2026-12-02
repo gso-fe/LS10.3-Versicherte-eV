@@ -1,0 +1,49 @@
+/* Eigenes CSS, sparsam: nur die Schrittanzeige, dafür hat Bootstrap keine
+   eigene Komponente. Alles andere läuft über Bootstrap-Klassen direkt im
+   HTML. */
+
+.stepper {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: 0.5rem;
+}
+
+.stepper-step {
+  flex: 1;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--bs-secondary-color);
+}
+
+.stepper-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-bottom: 0.25rem;
+  border: 1px solid var(--bs-border-color);
+  border-radius: 50%;
+}
+
+.stepper-label {
+  display: block;
+}
+
+.stepper-step.is-active {
+  color: var(--bs-body-color);
+  font-weight: 600;
+}
+
+.stepper-step.is-active .stepper-number {
+  border-width: 2px;
+  border-color: var(--bs-primary);
+}
+
+.stepper-step.is-done .stepper-number {
+  background-color: var(--bs-primary);
+  border-color: var(--bs-primary);
+  color: #fff;
+}

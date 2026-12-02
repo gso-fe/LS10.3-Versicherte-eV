@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>vdv.NRW – Material bestellen</title>
+    <link rel="stylesheet" href="vendor/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body>
+    <header class="border-bottom bg-light px-3 py-2">
+      <span class="fw-semibold">vdv.NRW</span>
+      <span class="text-muted">· Material bestellen</span>
+    </header>
+
+    <main class="container py-4" style="max-width: 46rem">
+      <ol class="stepper mb-4" id="stepper">
+        <li class="stepper-step is-active" data-step="1">
+          <span class="stepper-number">1</span
+          ><span class="stepper-label">Auswahl</span>
+        </li>
+        <li class="stepper-step" data-step="2">
+          <span class="stepper-number">2</span
+          ><span class="stepper-label">Versand</span>
+        </li>
+        <li class="stepper-step" data-step="3">
+          <span class="stepper-number">3</span
+          ><span class="stepper-label">Adresse</span>
+        </li>
+        <li class="stepper-step" data-step="4">
+          <span class="stepper-number">4</span
+          ><span class="stepper-label">Prüfen</span>
+        </li>
+      </ol>
+
+      <!-- Zustand „Katalog wird geladen" -->
+      <section
+        class="app-panel"
+        data-panel="catalog-loading"
+        aria-live="polite"
+      >
+        <h1 class="h5">Dokumente auswählen</h1>
+        <div class="placeholder-glow" aria-hidden="true">
+          <div class="list-group mb-3">
+            <span class="list-group-item"
+              ><span class="placeholder col-7"></span
+            ></span>
+            <span class="list-group-item"
+              ><span class="placeholder col-5"></span
+            ></span>
+            <span class="list-group-item"
+              ><span class="placeholder col-8"></span
+            ></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Zustand „Katalog nicht verfügbar" -->
+      <section class="app-panel d-none" data-panel="catalog-error">
+        <div class="alert alert-danger" role="alert">
+          Die Dokumente konnten nicht geladen werden. Bitte versuchen Sie es
+          noch einmal.
+        </div>
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          id="retry-catalog-button"
+        >
+          Erneut versuchen
+        </button>
+      </section>
+
+      <!-- Schritt 1 · Dokumente auswählen -->
+      <form
+        class="app-panel d-none"
+        data-panel="step-1"
+        id="form-step-1"
+        novalidate
+      >
+        <h1 class="h5">Dokumente auswählen</h1>
+        <p class="text-muted small">Mehrfachauswahl möglich.</p>
+        <div
+          class="alert alert-danger d-none"
+          role="alert"
+          id="document-selection-error"
+        >
+          Bitte wählen Sie mindestens ein Dokument aus.
+        </div>
+        <!-- Wird aus dem Dokumentkatalog (GET /documents/) gerendert — AP2/AP3 -->
+        <div class="list-group mb-3" id="document-list"></div>
+        <div class="d-flex justify-content-between">
+          <span></span>
+          <button type="submit" class="btn btn-primary">Weiter</button>
+        </div>
+      </form>
+
+      <!-- Schritt 2 · Bereitstellung wählen -->
+      <form
+        class="app-panel d-none"
+        data-panel="step-2"
+        id="form-step-2"
+        novalidate
+      >
+        <h1 class="h5">Bereitstellung wählen</h1>
+        <div class="list-group mb-3">
+          <label class="list-group-item">
+            <input
+              class="form-check-input me-2"
+              type="radio"
+              name="delivery"
+              value="download"
+              required
+            />
+            Herunterladen
+          </label>
+          <label class="list-group-item">
+            <input
+              class="form-check-input me-2"
+              type="radio"
+              name="delivery"
+              value="mail"
+            />
+            Per Post zusenden
+          </label>
+        </div>
+
+        <!--
+        Die Mitgliedschaft ist in diesem Prototyp über die URL simuliert
+        (?mitglied=<Mitgliedsnummer>, siehe pflichtenheft.md /FA50/) — keine
+        eigene Anmeldung. Die beiden Radios unten bilden die Wireframe-Vorgabe
+        ab (modelle/wireframes/, Frame 4); ob sie frei wählbar bleiben oder
+        durch die URL-Simulation vorbelegt und gesperrt werden, entscheidet
+        sich bei der Umsetzung (AP2/AP3).
+      -->
+        <div class="card mb-3">
+          <div class="card-body">
+            <h2 class="h6 card-title">Mitgliedschaft</h2>
+            <div class="form-check">
+              <input
+                class="form-check-input"
+                type="radio"
+                name="membership"
+                value="ja"
+                id="membership-yes"
+              />
+              <label class="form-check-label" for="membership-yes"
+                >Ich bin Mitglied</label
+              >
+            </div>
+            <div class="form-check">
+              <input
+                class="form-check-input"
+                type="radio"
+                name="membership"
+                value="nein"
+                id="membership-no"
+                checked
+              />
+              <label class="form-check-label" for="membership-no"
+                >Ich bin kein Mitglied</label
+              >
+            </div>
+          </div>
+        </div>
+        <input type="hidden" name="member_id" id="member-id-field" />
+
+        <div class="d-flex justify-content-between">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            data-back-to="1"
+          >
+            Zurück
+          </button>
+          <button type="submit" class="btn btn-primary">Weiter</button>
+        </div>
+      </form>
+
+      <!-- Schritt 3 · Versandadresse -->
+      <form
+        class="app-panel d-none"
+        data-panel="step-3"
+        id="form-step-3"
+        novalidate
+      >
+        <h1 class="h5">Versandadresse</h1>
+        <p class="text-muted small">Nur für den Postversand nötig.</p>
+
+        <div class="mb-3">
+          <label class="form-label" for="first-name-field">Vorname</label>
+          <input
+            class="form-control"
+            type="text"
+            name="first_name"
+            id="first-name-field"
+            required
+          />
+          <div class="invalid-feedback">
+            Bitte tragen Sie Ihren Vornamen ein.
+          </div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="last-name-field">Nachname</label>
+          <input
+            class="form-control"
+            type="text"
+            name="last_name"
+            id="last-name-field"
+          />
+          <!-- TODO (AP1): required ergänzen, eigene treffende Fehlermeldung hier eintragen -->
+          <div class="invalid-feedback"></div>
+        </div>
+        <div class="mb-3">
+          <label class="form-label" for="street-address-field"
+            >Straße und Hausnummer</label
+          >
+          <input
+            class="form-control"
+            type="text"
+            name="street_address"
+            id="street-address-field"
+          />
+          <!-- TODO (AP1): required ergänzen, eigene treffende Fehlermeldung hier eintragen -->
+          <div class="invalid-feedback"></div>
+        </div>
+        <div class="row mb-3">
+          <div class="col-4">
+            <label class="form-label" for="postal-code-field">PLZ</label>
+            <input
+              class="form-control"
+              type="text"
+              name="postal_code"
+              id="postal-code-field"
+            />
+            <!-- TODO (AP1): required ergänzen, eigene treffende Fehlermeldung hier eintragen -->
+            <div class="invalid-feedback"></div>
+          </div>
+          <div class="col-8">
+            <label class="form-label" for="city-field">Ort</label>
+            <input
+              class="form-control"
+              type="text"
+              name="city"
+              id="city-field"
+            />
+            <!-- TODO (AP1): required ergänzen, eigene treffende Fehlermeldung hier eintragen -->
+            <div class="invalid-feedback"></div>
+          </div>
+        </div>
+        <p class="text-muted small">
+          Bei Mitgliedern vorbefüllt, änderbar. Nicht-Mitglieder tragen die
+          Angaben selbst ein.
+        </p>
+
+        <div class="d-flex justify-content-between">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            data-back-to="2"
+          >
+            Zurück
+          </button>
+          <button type="submit" class="btn btn-primary">Weiter</button>
+        </div>
+      </form>
+
+      <!-- Schritt 4 · Prüfen und absenden -->
+      <form
+        class="app-panel d-none"
+        data-panel="step-4"
+        id="form-step-4"
+        novalidate
+      >
+        <h1 class="h5">Prüfen und absenden</h1>
+
+        <div class="card mb-3">
+          <div class="card-body">
+            <h2 class="h6 card-title">Ihre Auswahl</h2>
+            <!-- AP2: aus dem State gerendert -->
+            <ul class="list-unstyled mb-0" id="summary-documents"></ul>
+          </div>
+        </div>
+        <div class="card mb-3">
+          <div class="card-body">
+            <h2 class="h6 card-title">Bereitstellung</h2>
+            <!-- AP2: aus dem State gerendert -->
+            <p class="mb-0" id="summary-delivery"></p>
+          </div>
+        </div>
+
+        <!--
+        Datenschutz-Fläche bewusst neutral (Notiz „Datenschutz" im
+        Zustandsdiagramm): Inhalt, Beschriftung und Bedingung vor dem Absenden
+        sind Ihr Auftrag (A3) — hier nicht vorgegeben.
+      -->
+        <div class="card mb-3" id="privacy-area">
+          <div class="card-body">
+            <h2 class="h6 card-title">Datenschutz</h2>
+          </div>
+        </div>
+
+        <div class="alert alert-info d-none" role="status" id="sending-notice">
+          Bestellung wird gesendet …
+        </div>
+        <div
+          class="alert alert-danger d-none"
+          role="alert"
+          id="submit-error"
+        ></div>
+
+        <div class="d-flex justify-content-between">
+          <button
+            type="button"
+            class="btn btn-outline-secondary"
+            data-back-to="3"
+          >
+            Zurück
+          </button>
+          <button
+            type="submit"
+            class="btn btn-primary"
+            id="submit-order-button"
+          >
+            Bestellung absenden
+          </button>
+        </div>
+      </form>
+
+      <!-- Zustand „Bestätigung" -->
+      <section
+        class="app-panel d-none"
+        data-panel="confirmation"
+        aria-live="polite"
+      >
+        <h1 class="h5">Bestellung eingegangen</h1>
+        <div class="card mb-3">
+          <div class="card-body">
+            <h2 class="h6 card-title">Bestellnummer</h2>
+            <p class="mb-0" id="confirmation-order-number"></p>
+          </div>
+        </div>
+        <div class="card mb-3">
+          <div class="card-body">
+            <!-- Überschrift und Inhalt unterscheiden sich je nach Bereitstellungsart -->
+            <h2 class="h6 card-title" id="confirmation-documents-heading">
+              Zum Herunterladen
+            </h2>
+            <ul class="list-unstyled mb-0" id="confirmation-documents"></ul>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          id="new-order-button"
+        >
+          Neue Bestellung
+        </button>
+      </section>
+    </main>
+
+    <script src="vendor/js/bootstrap.bundle.min.js"></script>
+    <!-- Hier binden Sie Ihr eigenes JavaScript ein, z. B.: -->
+    <script src="js/appV2.js"></script>
+  </body>
+</html>

@@ -1,0 +1,4 @@
+# Service-API der LS10.3 — Pydantic 2 ist Voraussetzung (ConfigDict, model_validator).
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
