@@ -41,10 +41,6 @@ docs/                 API-Spezifikation · Dokumentationsvorlage · infodokument
 hilfestellungen/      Nachschlagewerk zu den Selektoren im Startgerüst
 ```
 
-> **Die Modelle in `modelle/` sind Arbeitsgrundlage, keine Aufgabe.**
-> Aktivitätsdiagramme, Zustandsdiagramm und Wireframes werden **gelesen und genutzt** —
-> keine Aufgabe verlangt ein eigenes Diagramm oder Wireframe.
-
 ## Setup
 
 Siehe [`docs/howto-troubleshooting/howto_setup.md`](docs/howto-troubleshooting/howto_setup.md) — Sie brauchen einen **lokalen
