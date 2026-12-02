@@ -39,7 +39,6 @@ server/               lokale REST-Schnittstelle (FastAPI) — wird gestartet, ni
 docs/                 API-Spezifikation · Dokumentationsvorlage · infodokumente/ ·
                       howto-troubleshooting/
 hilfestellungen/      Nachschlagewerk zu den Selektoren im Startgerüst
-docs/lehrer/, musterloesung/, scripts/   nur für die Lehrkraft — nicht Teil dieser Ausgabe
 ```
 
 > **Die Modelle in `modelle/` sind Arbeitsgrundlage, keine Aufgabe.**
